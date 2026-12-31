@@ -4,6 +4,7 @@
     var styleId = 'lampa-cinema-ui';
     var component = 'lampa_cinema_ui';
     var style = document.getElementById(styleId);
+    var rainbowGradient = 'linear-gradient(90deg, #ff3158, #ff9d2e, #ffe14a, #45d483, #36c5f0, #6375ff, #c653ec, #ff3158)';
     var palettes = {
         mint: { accent: '#75f0ce', ink: '#10241d' },
         emerald: { accent: '#55d6a1', ink: '#10241d' },
@@ -87,8 +88,7 @@
         burgundy: { bg: '#17070b', panel: '#2a1018', soft: '#401b27', rgb: '42, 16, 24' },
         amethyst: { bg: '#110a1d', panel: '#201437', soft: '#312151', rgb: '32, 20, 55' },
         copper: { bg: '#160c07', panel: '#2b1a10', soft: '#412815', rgb: '43, 26, 16' },
-        charcoal: { bg: '#0b0c10', panel: '#191b21', soft: '#292c34', rgb: '25, 27, 33' },
-        rainbow: { bg: '#090b12', panel: '#111522', soft: '#182332', rgb: '15, 24, 39' }
+        charcoal: { bg: '#0b0c10', panel: '#191b21', soft: '#292c34', rgb: '25, 27, 33' }
     };
     var sizes = {
         normal: '16px',
@@ -207,6 +207,7 @@
     }
 
     function optionPreviewColor(name, value) {
+        if (value === 'rainbow') return rainbowGradient;
         if (name === 'background' && backgrounds[value]) return backgrounds[value].panel;
         if (palettes[value]) return palettes[value].accent;
         if (backgrounds[value]) return backgrounds[value].panel;
@@ -295,8 +296,13 @@
                     if (!title || !title.length) return;
                     var swatch = document.createElement('span');
                     swatch.className = 'lcu-color-option-preview';
-                    swatch.style.setProperty('background-color', color, 'important');
-                    swatch.style.setProperty('background-image', 'none', 'important');
+                    if (item.value === 'rainbow') {
+                        swatch.style.setProperty('background-color', 'transparent', 'important');
+                        swatch.style.setProperty('background-image', color, 'important');
+                    } else {
+                        swatch.style.setProperty('background-color', color, 'important');
+                        swatch.style.setProperty('background-image', 'none', 'important');
+                    }
                     swatch.setAttribute('aria-hidden', 'true');
                     title.prepend(swatch);
                     item.html = html;
@@ -419,6 +425,94 @@
         var shapeKey = setting('shape', setting('rounded', true) ? 'soft' : 'square');
         var shape = shapes[shapeKey] || shapes.soft;
         var menuLook = setting('menu_look', 'pill');
+        var rainbowStyles = '';
+
+        if (setting('accent', 'mint') === 'rainbow' ||
+            setting('focus_color', 'accent') === 'rainbow') {
+            rainbowStyles += `
+                .settings-param.focus,
+                .selectbox-item.focus,
+                .selectbox__item.focus,
+                .button.focus,
+                .full-start__button.focus,
+                .modal__button.focus {
+                    background: ${rainbowGradient} !important;
+                    color: #17101c !important;
+                }
+
+                .settings-param.focus *,
+                .selectbox-item.focus *,
+                .selectbox__item.focus *,
+                .button.focus *,
+                .full-start__button.focus *,
+                .modal__button.focus * {
+                    color: #17101c !important;
+                }
+            `;
+        }
+        if (setting('menu_focus_color', 'mint') === 'rainbow') {
+            rainbowStyles += `
+                .menu__item.focus {
+                    background: ${rainbowGradient} !important;
+                    color: #17101c !important;
+                }
+            `;
+        }
+        if (setting('menu_background', 'surface') === 'custom' &&
+            setting('menu_color', 'blue') === 'rainbow') {
+            rainbowStyles += `.menu { background: ${rainbowGradient} !important; }`;
+        }
+        if (setting('header_color', 'blue') === 'rainbow') {
+            rainbowStyles += `.head { background: ${rainbowGradient} !important; }`;
+        }
+        if (setting('corner_color', 'mint') === 'rainbow') {
+            rainbowStyles += `
+                .card.focus .card__view::after,
+                .card.hover .card__view::after,
+                .torrent-item.focus::after {
+                    border-color: transparent !important;
+                    border-image: ${rainbowGradient} 1 !important;
+                }
+            `;
+        }
+        if (setting('row_title_color', 'default') === 'rainbow' ||
+            setting('card_title_color', 'default') === 'rainbow') {
+            var rainbowTextSelectors = [];
+            if (setting('row_title_color', 'default') === 'rainbow') {
+                rainbowTextSelectors.push('.items-line__title');
+            }
+            if (setting('card_title_color', 'default') === 'rainbow') {
+                rainbowTextSelectors.push('.card__title, .card__title .original, .card__title .name');
+            }
+            rainbowStyles += `
+                ${rainbowTextSelectors.join(', ')} {
+                    background: ${rainbowGradient};
+                    background-clip: text;
+                    -webkit-background-clip: text;
+                    color: transparent !important;
+                }
+            `;
+        }
+        if (setting('badge_color', 'accent') === 'rainbow' ||
+            (setting('badge_color', 'accent') === 'accent' &&
+                setting('accent', 'mint') === 'rainbow')) {
+            rainbowStyles += `
+                .card__quality {
+                    background: ${rainbowGradient} !important;
+                    color: #17101c !important;
+                }
+
+                .card__quality > div {
+                    color: #17101c !important;
+                }
+            `;
+        }
+        if (setting('header_line_color', 'cyan') === 'rainbow') {
+            rainbowStyles += `.head { border-image: ${rainbowGradient} 1 !important; }`;
+        }
+        if (setting('menu_line_color', 'cyan') === 'rainbow') {
+            rainbowStyles += `.menu { border-image: ${rainbowGradient} 1 !important; }`;
+        }
         var focusStyles = setting('focus', true) ? `
             .selector.focus:not(.card):not(.menu__item),
             .settings-param.focus,
@@ -925,6 +1019,7 @@
             ${menuStyles}
             ${headerStyles}
             ${playerStyles}
+            ${rainbowStyles}
         `;
     }
 
@@ -948,6 +1043,12 @@
 
         Lampa.Lang.add({
             lcu_settings: { en: 'Cinema UI', ru: 'Cinema UI' },
+            lcu_language: { en: 'Plugin language', ru: 'Язык плагина' },
+            lcu_language_hint: { en: 'Choose the language for these settings. Lampa restarts to apply it.', ru: 'Выберите язык настроек плагина. Для применения Lampa перезапустится.' },
+            lcu_lang_auto: { en: 'Use Lampa language', ru: 'Как в Lampa' },
+            lcu_lang_en: { en: 'English', ru: 'Английский' },
+            lcu_lang_ru: { en: 'Russian', ru: 'Русский' },
+            lcu_lang_uk: { en: 'Ukrainian', ru: 'Украинский' },
             lcu_enabled: { en: 'Enable Cinema UI', ru: 'Включить Cinema UI' },
             lcu_enabled_hint: { en: 'Turn the visual theme on or off.', ru: 'Включить или выключить оформление.' },
             lcu_accent: { en: 'Accent color', ru: 'Цвет акцента' },
@@ -1156,6 +1257,136 @@
             lcu_round: { en: 'Round', ru: 'Круглые' }
         });
 
+        var originalTranslate = Lampa.Lang.translate;
+        Lampa.Lang.translate = function (name, language) {
+            if (!language && typeof name === 'string' && name.indexOf('lcu_') === 0) {
+                var selectedLanguage = setting('language', 'auto');
+                if (selectedLanguage !== 'auto') language = selectedLanguage;
+            }
+            return originalTranslate.call(this, name, language);
+        };
+        if (Lampa.Lang.AddTranslation) {
+            Lampa.Lang.AddTranslation('uk', {
+                lcu_settings: 'Cinema UI',
+                lcu_language: 'Мова плагіна',
+                lcu_language_hint: 'Оберіть мову налаштувань плагіна. Для застосування Lampa перезапуститься.',
+                lcu_lang_auto: 'Як у Lampa',
+                lcu_lang_en: 'Англійська',
+                lcu_lang_ru: 'Російська',
+                lcu_lang_uk: 'Українська',
+                lcu_enabled: 'Увімкнути Cinema UI',
+                lcu_accent: 'Колір акценту',
+                lcu_background: 'Тема фону',
+                lcu_menu_color: 'Колір головного меню',
+                lcu_header_color: 'Колір верхньої панелі',
+                lcu_corner_color: 'Колір кутів виділення постера',
+                lcu_rainbow: 'Веселковий',
+                lcu_mint: 'Мʼятний',
+                lcu_emerald: 'Смарагдовий',
+                lcu_green: 'Зелений',
+                lcu_lime: 'Лаймовий',
+                lcu_yellow: 'Жовтий',
+                lcu_gold: 'Золотий',
+                lcu_amber: 'Бурштиновий',
+                lcu_orange: 'Помаранчевий',
+                lcu_coral: 'Кораловий',
+                lcu_red: 'Червоний',
+                lcu_rose: 'Трояндовий',
+                lcu_pink: 'Рожевий',
+                lcu_fuchsia: 'Фуксія',
+                lcu_purple: 'Пурпуровий',
+                lcu_violet: 'Фіолетовий',
+                lcu_indigo: 'Індиго',
+                lcu_blue: 'Синій',
+                lcu_sky: 'Блакитний',
+                lcu_cyan: 'Ціановий',
+                lcu_teal: 'Бірюзовий',
+                lcu_chartreuse: 'Шартрез',
+                lcu_spring: 'Весняний зелений',
+                lcu_grass: 'Травʼяний',
+                lcu_fern: 'Папоротевий',
+                lcu_seafoam: 'Морська піна',
+                lcu_pistachio: 'Фісташковий',
+                lcu_lemon: 'Лимонний',
+                lcu_canary: 'Канарковий',
+                lcu_sunflower: 'Соняшниковий',
+                lcu_saffron: 'Шафрановий',
+                lcu_mustard: 'Гірчичний',
+                lcu_honey: 'Медовий',
+                lcu_tangerine: 'Мандариновий',
+                lcu_peach: 'Персиковий',
+                lcu_apricot: 'Абрикосовий',
+                lcu_scarlet: 'Яскраво-червоний',
+                lcu_vermilion: 'Кіноварний',
+                lcu_cherry: 'Вишневий',
+                lcu_raspberry: 'Малиновий',
+                lcu_magenta: 'Маджента',
+                lcu_blush: 'Пудрово-рожевий',
+                lcu_lilac: 'Бузковий',
+                lcu_mauve: 'Ліловий',
+                lcu_grape: 'Виноградний',
+                lcu_periwinkle: 'Барвінковий',
+                lcu_azure: 'Лазуровий',
+                lcu_cerulean: 'Блакитно-синій',
+                lcu_turquoise: 'Бірюзовий',
+                lcu_steel: 'Сталевий',
+                lcu_ice: 'Крижано-блакитний',
+                lcu_enabled_hint: 'Увімкніть або вимкніть оформлення.',
+                lcu_background_hint: 'Оберіть темний фон для застосунку.',
+                lcu_menu_color_hint: 'Оберіть окремий колір головного меню.',
+                lcu_menu_background: 'Тло головного меню',
+                lcu_menu_opacity: 'Насиченість кольору меню',
+                lcu_menu_text_color: 'Колір тексту меню',
+                lcu_menu_line: 'Межа головного меню',
+                lcu_menu_line_color: 'Колір межі меню',
+                lcu_menu_focus_color: 'Колір виділення меню',
+                lcu_header_text_color: 'Колір тексту верхньої панелі',
+                lcu_header_line_color: 'Колір лінії верхньої панелі',
+                lcu_focus_color: 'Колір виділення елементів',
+                lcu_surface_color: 'Колір панелей',
+                lcu_row_title_color: 'Колір заголовків розділів',
+                lcu_card_title_color: 'Колір назв фільмів',
+                lcu_badge_color: 'Колір позначки якості',
+                lcu_divider_color: 'Колір розділювачів',
+                lcu_white: 'Білий',
+                lcu_dark: 'Темний',
+                lcu_selected_color: 'Обраний колір',
+                lcu_theme_default: 'Використовувати тему фону',
+                lcu_default: 'За замовчуванням',
+                lcu_auto_contrast: 'Автоматичний контраст',
+                lcu_none: 'Немає',
+                lcu_small: 'Малий',
+                lcu_wide: 'Широкий',
+                lcu_opaque: 'Непрозорий',
+                lcu_strong: 'Насичений',
+                lcu_thin: 'Тонкий',
+                lcu_bold: 'Товстий',
+                lcu_high_quality: 'Максимальна (w500)',
+                lcu_standard_quality: 'Стандартна (w300)',
+                lcu_normal: 'Стандартний',
+                lcu_large: 'Великий',
+                lcu_xlarge: 'Дуже великий',
+                lcu_compact: 'Компактний',
+                lcu_balanced: 'Збалансований',
+                lcu_spacious: 'Просторий',
+                lcu_clear: 'Повністю прозорий',
+                lcu_subtle: 'Легкий відтінок',
+                lcu_solid: 'Переважно суцільний',
+                lcu_square: 'Квадратний',
+                lcu_soft: 'Мʼякий',
+                lcu_round: 'Заокруглений'
+            });
+        }
+
+        var appLanguage = Lampa.Storage && Lampa.Storage.field ?
+            Lampa.Storage.field('language') || 'ru' : 'ru';
+        var languageOptions = {
+            auto: Lampa.Lang.translate('lcu_lang_auto', appLanguage),
+            en: Lampa.Lang.translate('lcu_lang_en', appLanguage),
+            ru: Lampa.Lang.translate('lcu_lang_ru', appLanguage),
+            uk: Lampa.Lang.translate('lcu_lang_uk', appLanguage)
+        };
+
         installColorPickerPreviews();
 
         Lampa.SettingsApi.addComponent({
@@ -1184,11 +1415,15 @@
                 } : name === 'show_source_quality' ? function () {
                     applyCardQuality();
                     render();
+                } : name === 'language' ? function () {
+                    render();
+                    window.location.reload();
                 } : render
             });
         }
 
         addParam('enabled', 'trigger', true, 'enabled');
+        addParam('language', 'select', 'auto', 'language', languageOptions);
         addParam('accent', 'select', 'mint', 'accent', colorOptions());
         addParam('background', 'select', 'midnight', 'background', {
             midnight: Lampa.Lang.translate('lcu_midnight'),
