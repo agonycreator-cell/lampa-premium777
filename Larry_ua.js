@@ -4,7 +4,6 @@
     var styleId = 'lampa-cinema-ui';
     var component = 'lampa_cinema_ui';
     var style = document.getElementById(styleId);
-    var rainbowGradient = 'linear-gradient(90deg, #ff3158, #ff9d2e, #ffe14a, #45d483, #36c5f0, #6375ff, #c653ec, #ff3158)';
     var palettes = {
         mint: { accent: '#75f0ce', ink: '#10241d' },
         emerald: { accent: '#55d6a1', ink: '#10241d' },
@@ -26,6 +25,36 @@
         sky: { accent: '#75d2ff', ink: '#10212c' },
         cyan: { accent: '#61e6ed', ink: '#102529' },
         teal: { accent: '#51e6d0', ink: '#102622' },
+        chartreuse: { accent: '#c5f36a', ink: '#1d260e' },
+        spring: { accent: '#72f5aa', ink: '#10271b' },
+        grass: { accent: '#54c96b', ink: '#102416' },
+        fern: { accent: '#3ba875', ink: '#10241b' },
+        seafoam: { accent: '#7fe3b2', ink: '#10241c' },
+        pistachio: { accent: '#b4df87', ink: '#1a260f' },
+        lemon: { accent: '#f5f36a', ink: '#26240b' },
+        canary: { accent: '#ffe65c', ink: '#29220a' },
+        sunflower: { accent: '#ffd447', ink: '#2a2108' },
+        saffron: { accent: '#f6b93b', ink: '#2a1c08' },
+        mustard: { accent: '#d9aa32', ink: '#281e08' },
+        honey: { accent: '#f8c66b', ink: '#2b1d0a' },
+        tangerine: { accent: '#ff9e46', ink: '#2c1908' },
+        peach: { accent: '#ffb18e', ink: '#2c1710' },
+        apricot: { accent: '#ff9f7a', ink: '#2b1510' },
+        scarlet: { accent: '#ff4356', ink: '#2b0c14' },
+        vermilion: { accent: '#ef4d2e', ink: '#2a1009' },
+        cherry: { accent: '#dc315b', ink: '#2b0c16' },
+        raspberry: { accent: '#dd4781', ink: '#2b101c' },
+        magenta: { accent: '#ec4caf', ink: '#2b1023' },
+        blush: { accent: '#f39bb8', ink: '#2b151d' },
+        lilac: { accent: '#d3a6ff', ink: '#21132b' },
+        mauve: { accent: '#b67ac3', ink: '#21132b' },
+        grape: { accent: '#8950c9', ink: '#1e102b' },
+        periwinkle: { accent: '#9ba9ff', ink: '#15182b' },
+        azure: { accent: '#418dfa', ink: '#101b2b' },
+        cerulean: { accent: '#2aa9d4', ink: '#0e2229' },
+        turquoise: { accent: '#38d5c4', ink: '#102622' },
+        steel: { accent: '#7d9bb8', ink: '#121e2a' },
+        ice: { accent: '#a9e8f4', ink: '#102329' },
         rainbow: { accent: '#ff3158', ink: '#270b12' }
     };
     var backgrounds = {
@@ -178,7 +207,6 @@
     }
 
     function optionPreviewColor(name, value) {
-        if (value === 'rainbow') return rainbowGradient;
         if (palettes[value]) return palettes[value].accent;
         if (backgrounds[value]) return backgrounds[value].panel;
         if (name === 'menu_text_color') {
@@ -519,6 +547,15 @@
             body.settings--open .button {
                 background-color: ${background.soft} !important;
                 color: #f4f7fb;
+            }
+
+            body.settings--open .settings__content {
+                overflow-x: hidden;
+                overflow-y: auto;
+                padding-bottom: calc(1em + env(safe-area-inset-bottom, 0px));
+                box-sizing: border-box;
+                overscroll-behavior-y: contain;
+                -webkit-overflow-scrolling: touch;
             }
 
             body.settings--open .settings-param__descr,
@@ -980,6 +1017,36 @@
             lcu_sky: { en: 'Sky blue', ru: 'Небесно-голубой' },
             lcu_cyan: { en: 'Cyan', ru: 'Циан' },
             lcu_teal: { en: 'Teal', ru: 'Бирюзовый' },
+            lcu_chartreuse: { en: 'Chartreuse', ru: 'Шартрез' },
+            lcu_spring: { en: 'Spring green', ru: 'Весенний зеленый' },
+            lcu_grass: { en: 'Grass green', ru: 'Травяной' },
+            lcu_fern: { en: 'Fern green', ru: 'Папоротниковый' },
+            lcu_seafoam: { en: 'Seafoam', ru: 'Морская пена' },
+            lcu_pistachio: { en: 'Pistachio', ru: 'Фисташковый' },
+            lcu_lemon: { en: 'Lemon', ru: 'Лимонный' },
+            lcu_canary: { en: 'Canary yellow', ru: 'Канареечный' },
+            lcu_sunflower: { en: 'Sunflower', ru: 'Подсолнечный' },
+            lcu_saffron: { en: 'Saffron', ru: 'Шафрановый' },
+            lcu_mustard: { en: 'Mustard', ru: 'Горчичный' },
+            lcu_honey: { en: 'Honey', ru: 'Медовый' },
+            lcu_tangerine: { en: 'Tangerine', ru: 'Мандариновый' },
+            lcu_peach: { en: 'Peach', ru: 'Персиковый' },
+            lcu_apricot: { en: 'Apricot', ru: 'Абрикосовый' },
+            lcu_scarlet: { en: 'Scarlet', ru: 'Алый' },
+            lcu_vermilion: { en: 'Vermilion', ru: 'Киноварь' },
+            lcu_cherry: { en: 'Cherry', ru: 'Вишневый' },
+            lcu_raspberry: { en: 'Raspberry', ru: 'Малиновый' },
+            lcu_magenta: { en: 'Magenta', ru: 'Пурпурная маджента' },
+            lcu_blush: { en: 'Blush pink', ru: 'Пудрово-розовый' },
+            lcu_lilac: { en: 'Lilac', ru: 'Сиреневый' },
+            lcu_mauve: { en: 'Mauve', ru: 'Лилово-розовый' },
+            lcu_grape: { en: 'Grape', ru: 'Виноградный' },
+            lcu_periwinkle: { en: 'Periwinkle', ru: 'Барвинок' },
+            lcu_azure: { en: 'Azure', ru: 'Лазурный' },
+            lcu_cerulean: { en: 'Cerulean', ru: 'Лазурно-синий' },
+            lcu_turquoise: { en: 'Turquoise', ru: 'Бирюза' },
+            lcu_steel: { en: 'Steel blue', ru: 'Стальной синий' },
+            lcu_ice: { en: 'Ice blue', ru: 'Ледяной голубой' },
             lcu_midnight: { en: 'Midnight blue', ru: 'Полночный синий' },
             lcu_oled: { en: 'OLED black', ru: 'Черный OLED' },
             lcu_plum: { en: 'Deep plum', ru: 'Темная слива' },
@@ -1080,29 +1147,7 @@
         }
 
         addParam('enabled', 'trigger', true, 'enabled');
-        addParam('accent', 'select', 'mint', 'accent', {
-            mint: Lampa.Lang.translate('lcu_mint'),
-            emerald: Lampa.Lang.translate('lcu_emerald'),
-            green: Lampa.Lang.translate('lcu_green'),
-            lime: Lampa.Lang.translate('lcu_lime'),
-            yellow: Lampa.Lang.translate('lcu_yellow'),
-            gold: Lampa.Lang.translate('lcu_gold'),
-            amber: Lampa.Lang.translate('lcu_amber'),
-            orange: Lampa.Lang.translate('lcu_orange'),
-            coral: Lampa.Lang.translate('lcu_coral'),
-            red: Lampa.Lang.translate('lcu_red'),
-            rose: Lampa.Lang.translate('lcu_rose'),
-            pink: Lampa.Lang.translate('lcu_pink'),
-            fuchsia: Lampa.Lang.translate('lcu_fuchsia'),
-            purple: Lampa.Lang.translate('lcu_purple'),
-            violet: Lampa.Lang.translate('lcu_violet'),
-            indigo: Lampa.Lang.translate('lcu_indigo'),
-            blue: Lampa.Lang.translate('lcu_blue'),
-            sky: Lampa.Lang.translate('lcu_sky'),
-            cyan: Lampa.Lang.translate('lcu_cyan'),
-            teal: Lampa.Lang.translate('lcu_teal'),
-            rainbow: Lampa.Lang.translate('lcu_rainbow')
-        });
+        addParam('accent', 'select', 'mint', 'accent', colorOptions());
         addParam('background', 'select', 'midnight', 'background', {
             midnight: Lampa.Lang.translate('lcu_midnight'),
             oled: Lampa.Lang.translate('lcu_oled'),
