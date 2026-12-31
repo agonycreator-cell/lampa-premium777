@@ -191,17 +191,6 @@
         return isFinite(balance) && balance > 0 ? balance : 0;
     }
 
-    function grantAdminCandies() {
-        var amount = Number(Lampa.Storage.field('lcu_shop_admin_amount'));
-        if (!isFinite(amount) || Math.floor(amount) !== amount || amount < 1 || amount > 2147483647) {
-            showShopMessage(Lampa.Lang.translate('lcu_shop_admin_invalid'));
-            return;
-        }
-        setCandyBalance(candyBalance() + amount);
-        showShopMessage(Lampa.Lang.translate('lcu_shop_admin_granted')
-            .replace('{count}', amount));
-    }
-
     function setCandyBalance(balance) {
         setShopValue('candies', Math.max(0, Math.floor(balance)));
         updateShopDisplay();
@@ -325,6 +314,15 @@
         return true;
     }
 
+    function claimContentGift() {
+        var gift = document.getElementById('lcu-content-candy-gift');
+        if (!gift) return false;
+        setCandyBalance(candyBalance() + 10);
+        if (gift.parentNode) gift.parentNode.removeChild(gift);
+        showShopMessage(Lampa.Lang.translate('lcu_shop_gift_claimed'));
+        return true;
+    }
+
     function giftCanShow() {
         return document.body &&
             !document.body.classList.contains('settings--open') &&
@@ -441,7 +439,8 @@
         function checkGift() {
             var due = parseInt(shopValue('next_gift_at', 0), 10) || 0;
             if (!due || Date.now() < due || !giftCanShow() ||
-                document.getElementById('lcu-candy-gift')) return;
+                document.getElementById('lcu-candy-gift') ||
+                document.getElementById('lcu-content-candy-gift')) return;
             var gift = document.createElement('button');
             gift.id = 'lcu-candy-gift';
             gift.type = 'button';
@@ -458,8 +457,38 @@
             document.body.appendChild(gift);
         }
 
+        function spawnContentGift(event) {
+            if (event.type !== 'complite' || !event.data || !event.data.movie ||
+                !event.body || !giftCanShow() ||
+                document.getElementById('lcu-candy-gift') ||
+                document.getElementById('lcu-content-candy-gift')) return;
+
+            var mediaType = event.data.movie.media_type || event.data.movie.type;
+            if (mediaType && ['movie', 'tv', 'serial'].indexOf(mediaType) === -1) return;
+            if (Math.random() >= 0.4) return;
+
+            var gift = document.createElement('button');
+            gift.id = 'lcu-content-candy-gift';
+            gift.type = 'button';
+            gift.className = 'lcu-gift-popup selector';
+            gift.setAttribute('aria-label', Lampa.Lang.translate('lcu_shop_gift_button'));
+            gift.textContent = Lampa.Lang.translate('lcu_shop_gift_button');
+            gift.addEventListener('click', claimContentGift);
+            gift.addEventListener('keydown', function (keyEvent) {
+                if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
+                    keyEvent.preventDefault();
+                    claimContentGift();
+                }
+            });
+            document.body.appendChild(gift);
+        }
+
         checkGift();
         window.lcu_shop_gift_timer = setInterval(checkGift, 1000);
+        if (!window.lcu_content_gift_listener && Lampa.Listener && Lampa.Listener.follow) {
+            window.lcu_content_gift_listener = true;
+            Lampa.Listener.follow('full', spawnContentGift);
+        }
     }
 
     function colorOptions() {
@@ -1450,11 +1479,6 @@
             lcu_shop_gradient_owned: { en: 'Gradient tools unlocked', ru: 'Настройки градиента открыты' },
             lcu_shop_already_owned: { en: 'Already unlocked.', ru: 'Уже открыто.' },
             lcu_shop_need_candies: { en: 'You need {count} more candies.', ru: 'Не хватает конфет: {count}.' },
-            lcu_shop_admin_title: { en: 'Admin panel', ru: 'Панель администратора' },
-            lcu_shop_admin_amount: { en: 'Candy amount to add', ru: 'Сколько добавить конфет' },
-            lcu_shop_admin_grant: { en: 'Add candies to my balance', ru: 'Добавить конфеты на мой баланс' },
-            lcu_shop_admin_invalid: { en: 'Enter a whole number from 1 to 2147483647.', ru: 'Введите целое число от 1 до 2147483647.' },
-            lcu_shop_admin_granted: { en: 'Added {count} candies to your balance.', ru: 'Добавлено конфет: {count}.' },
             lcu_gradient_animated: { en: 'Animate custom gradient', ru: 'Анимировать градиент' },
             lcu_gradient_animated_hint: { en: 'Turn the moving shimmer on or off for your custom gradient.', ru: 'Включить или выключить движение градиента.' },
             lcu_gradient_count: { en: 'Gradient colors', ru: 'Количество цветов градиента' },
@@ -1706,11 +1730,6 @@
                 lcu_shop_gradient_owned: 'Налаштування градієнта відкриті',
                 lcu_shop_already_owned: 'Вже відкрито.',
                 lcu_shop_need_candies: 'Не вистачає цукерок: {count}.',
-                lcu_shop_admin_title: 'Панель адміністратора',
-                lcu_shop_admin_amount: 'Скільки додати цукерок',
-                lcu_shop_admin_grant: 'Додати цукерки на мій баланс',
-                lcu_shop_admin_invalid: 'Введіть ціле число від 1 до 2147483647.',
-                lcu_shop_admin_granted: 'Додано цукерок: {count}.',
                 lcu_gradient_animated: 'Анімувати власний градієнт',
                 lcu_gradient_animated_hint: 'Увімкнути або вимкнути рух градієнта.',
                 lcu_gradient_count: 'Кількість кольорів градієнта',
@@ -1994,27 +2013,6 @@
             item.find('.settings-param__name').text(Lampa.Lang.translate(
                 shopValue('gradient_owned', false) ? 'lcu_shop_gradient_owned' : 'lcu_shop_buy_gradient'
             ));
-        });
-        Lampa.SettingsApi.addParam({
-            component: shopComponent,
-            param: { name: 'lcu_shop_admin_title', type: 'title', default: false },
-            field: { name: Lampa.Lang.translate('lcu_shop_admin_title') }
-        });
-        Lampa.SettingsApi.addParam({
-            component: shopComponent,
-            param: {
-                name: 'lcu_shop_admin_amount',
-                type: 'input',
-                default: '100',
-                placeholder: '100'
-            },
-            field: { name: Lampa.Lang.translate('lcu_shop_admin_amount') }
-        });
-        Lampa.SettingsApi.addParam({
-            component: shopComponent,
-            param: { name: 'lcu_shop_admin_grant', type: 'button', default: false },
-            field: { name: Lampa.Lang.translate('lcu_shop_admin_grant') },
-            onChange: grantAdminCandies
         });
 
         Lampa.SettingsApi.addComponent({
