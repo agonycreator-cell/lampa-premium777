@@ -281,7 +281,10 @@
         }, true);
         var show = Lampa.Select.show;
         Lampa.Select.show = function (options) {
-            var colorSetting = activeColorSetting;
+            var focused = document.querySelector('.settings-param.focus[data-name^="lcu_"]');
+            var focusedName = focused && focused.getAttribute('data-name').slice(4);
+            var colorSetting = activeColorSetting ||
+                (colorSettingNames[focusedName] ? focusedName : '');
             activeColorSetting = '';
             if (colorSetting && options && options.items && Lampa.Template && Lampa.Template.get) {
                 options.items.forEach(function (item) {
@@ -292,7 +295,9 @@
                     if (!title || !title.length) return;
                     var swatch = document.createElement('span');
                     swatch.className = 'lcu-color-option-preview';
-                    swatch.style.background = color;
+                    swatch.style.setProperty('background-color', color, 'important');
+                    swatch.style.setProperty('background-image', 'none', 'important');
+                    swatch.setAttribute('aria-hidden', 'true');
                     title.prepend(swatch);
                     item.html = html;
                 });
@@ -642,11 +647,13 @@
                 display: inline-block;
                 width: 0.9em;
                 height: 0.9em;
+                flex: 0 0 0.9em;
                 margin-right: 0.55em;
                 border: 1px solid rgba(255, 255, 255, 0.58);
                 border-radius: ${shape.control};
                 vertical-align: middle;
                 box-sizing: border-box;
+                background-image: none !important;
             }
         `;
         var playerStyles = setting('player', true) ? `
