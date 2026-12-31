@@ -207,6 +207,7 @@
     }
 
     function optionPreviewColor(name, value) {
+        if (name === 'background' && backgrounds[value]) return backgrounds[value].panel;
         if (palettes[value]) return palettes[value].accent;
         if (backgrounds[value]) return backgrounds[value].panel;
         if (name === 'menu_text_color') {
@@ -295,6 +296,30 @@
                     title.prepend(swatch);
                     item.html = html;
                 });
+
+                var row = document.querySelector(
+                    '.settings-param[data-name="lcu_' + colorSetting + '"]'
+                );
+                var clearPreview = function () {
+                    if (row) row.style.removeProperty('--lcu-preview-color');
+                };
+                var onFocus = options.onFocus;
+                var onSelect = options.onSelect;
+                var onBack = options.onBack;
+
+                options.onFocus = function (item) {
+                    var color = item && optionPreviewColor(colorSetting, item.value);
+                    if (row && color) row.style.setProperty('--lcu-preview-color', color);
+                    if (onFocus) return onFocus.apply(this, arguments);
+                };
+                options.onSelect = function () {
+                    clearPreview();
+                    if (onSelect) return onSelect.apply(this, arguments);
+                };
+                options.onBack = function () {
+                    clearPreview();
+                    if (onBack) return onBack.apply(this, arguments);
+                };
             }
             activeColorSetting = '';
             return show.apply(this, arguments);
@@ -550,12 +575,11 @@
             }
 
             body.settings--open .settings__content {
-                overflow-x: hidden;
-                overflow-y: auto;
-                padding-bottom: calc(1em + env(safe-area-inset-bottom, 0px));
-                box-sizing: border-box;
-                overscroll-behavior-y: contain;
-                -webkit-overflow-scrolling: touch;
+                overflow: hidden;
+            }
+
+            body.settings--open .settings__body {
+                min-height: 0;
             }
 
             body.settings--open .settings-param__descr,
@@ -570,10 +594,19 @@
                 color: #f4f7fb;
             }
 
-            body.settings--open .selectbox__content {
-                max-height: 75vh;
-                overflow-y: auto;
-                -webkit-overflow-scrolling: touch;
+            body.selectbox--open .selectbox__content {
+                max-height: 100vh;
+                overflow: hidden;
+            }
+
+            body.selectbox--open .selectbox__body {
+                min-height: 0;
+            }
+
+            @media screen and (max-width: 480px) {
+                body.selectbox--open .selectbox__body {
+                    max-height: calc(88vh - 4em) !important;
+                }
             }
         `;
         var settingsPreviewSwatches = [];
@@ -585,7 +618,9 @@
             if (!preview) continue;
             var selector = 'body.settings--open .settings__content .settings-param[data-name="lcu_' +
                 colorSetting + '"] .settings-param__value::before';
-            settingsPreviewSwatches.push(selector + ' { background: ' + preview + '; }');
+            settingsPreviewSwatches.push(
+                selector + ' { background: var(--lcu-preview-color, ' + preview + '); }'
+            );
             settingsPreviewSelectors.push(selector);
         }
         var settingsPreviewStyles = `
