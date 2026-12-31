@@ -297,7 +297,6 @@
                     var swatch = document.createElement('span');
                     swatch.className = 'lcu-color-option-preview';
                     if (item.value === 'rainbow') {
-                        swatch.classList.add('lcu-color-option-preview--rainbow');
                         swatch.style.setProperty('background-color', 'transparent', 'important');
                         swatch.style.setProperty('background-image', color, 'important');
                     } else {
@@ -427,18 +426,9 @@
         var shape = shapes[shapeKey] || shapes.soft;
         var menuLook = setting('menu_look', 'pill');
         var rainbowStyles = '';
-        var shimmerSelectors = [];
 
         if (setting('accent', 'mint') === 'rainbow' ||
             setting('focus_color', 'accent') === 'rainbow') {
-            shimmerSelectors.push(
-                '.settings-param.focus',
-                '.selectbox-item.focus',
-                '.selectbox__item.focus',
-                '.button.focus',
-                '.full-start__button.focus',
-                '.modal__button.focus'
-            );
             rainbowStyles += `
                 .settings-param.focus,
                 .selectbox-item.focus,
@@ -461,7 +451,6 @@
             `;
         }
         if (setting('menu_focus_color', 'mint') === 'rainbow') {
-            shimmerSelectors.push('.menu__item.focus');
             rainbowStyles += `
                 .menu__item.focus {
                     background: ${rainbowGradient} !important;
@@ -471,11 +460,9 @@
         }
         if (setting('menu_background', 'surface') === 'custom' &&
             setting('menu_color', 'blue') === 'rainbow') {
-            shimmerSelectors.push('.menu');
             rainbowStyles += `.menu { background: ${rainbowGradient} !important; }`;
         }
         if (setting('header_color', 'blue') === 'rainbow') {
-            shimmerSelectors.push('.head');
             rainbowStyles += `.head { background: ${rainbowGradient} !important; }`;
         }
         if (setting('corner_color', 'mint') === 'rainbow') {
@@ -493,11 +480,9 @@
             var rainbowTextSelectors = [];
             if (setting('row_title_color', 'default') === 'rainbow') {
                 rainbowTextSelectors.push('.items-line__title');
-                shimmerSelectors.push('.items-line__title');
             }
             if (setting('card_title_color', 'default') === 'rainbow') {
                 rainbowTextSelectors.push('.card__title, .card__title .original, .card__title .name');
-                shimmerSelectors.push('.card__title', '.card__title .original', '.card__title .name');
             }
             rainbowStyles += `
                 ${rainbowTextSelectors.join(', ')} {
@@ -511,7 +496,6 @@
         if (setting('badge_color', 'accent') === 'rainbow' ||
             (setting('badge_color', 'accent') === 'accent' &&
                 setting('accent', 'mint') === 'rainbow')) {
-            shimmerSelectors.push('.card__quality');
             rainbowStyles += `
                 .card__quality {
                     background: ${rainbowGradient} !important;
@@ -528,29 +512,6 @@
         }
         if (setting('menu_line_color', 'cyan') === 'rainbow') {
             rainbowStyles += `.menu { border-image: ${rainbowGradient} 1 !important; }`;
-        }
-        for (var previewSetting in colorSettingNames) {
-            if (Object.prototype.hasOwnProperty.call(colorSettingNames, previewSetting) &&
-                setting(previewSetting, colorSettingDefaults[previewSetting]) === 'rainbow') {
-                shimmerSelectors.push(
-                    'body.settings--open .settings__content .settings-param[data-name="lcu_' +
-                    previewSetting + '"] .settings-param__value::before'
-                );
-            }
-        }
-        if (shimmerSelectors.length) {
-            rainbowStyles += `
-                ${shimmerSelectors.join(',\n')} {
-                    background-size: 300% 100% !important;
-                    animation: lcu-rainbow-shimmer 3s ease-in-out infinite;
-                }
-
-                @media (prefers-reduced-motion: reduce) {
-                    ${shimmerSelectors.join(',\n')} {
-                        animation: none;
-                    }
-                }
-            `;
         }
         var focusStyles = setting('focus', true) ? `
             .selector.focus:not(.card):not(.menu__item),
@@ -787,22 +748,6 @@
                 vertical-align: middle;
                 box-sizing: border-box;
                 background-image: none !important;
-            }
-
-            .lcu-color-option-preview--rainbow {
-                background-size: 300% 100% !important;
-                animation: lcu-rainbow-shimmer 3s ease-in-out infinite;
-            }
-
-            @keyframes lcu-rainbow-shimmer {
-                0%, 100% { background-position: 0% 50%; }
-                50% { background-position: 100% 50%; }
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .lcu-color-option-preview--rainbow {
-                    animation: none;
-                }
             }
         `;
         var playerStyles = setting('player', true) ? `
