@@ -2046,6 +2046,7 @@
             param: {
                 name: 'lcu_shop_admin_amount',
                 type: 'input',
+                values: '',
                 default: '100',
                 placeholder: '100'
             },
