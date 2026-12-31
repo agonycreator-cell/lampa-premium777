@@ -25,7 +25,8 @@
         blue: { accent: '#70a6ff', ink: '#101c30' },
         sky: { accent: '#75d2ff', ink: '#10212c' },
         cyan: { accent: '#61e6ed', ink: '#102529' },
-        teal: { accent: '#51e6d0', ink: '#102622' }
+        teal: { accent: '#51e6d0', ink: '#102622' },
+        rainbow: { accent: '#ff3158', ink: '#270b12' }
     };
     var backgrounds = {
         midnight: { bg: '#090d15', panel: '#111925', soft: '#182332', rgb: '15, 24, 39' },
@@ -57,7 +58,8 @@
         burgundy: { bg: '#17070b', panel: '#2a1018', soft: '#401b27', rgb: '42, 16, 24' },
         amethyst: { bg: '#110a1d', panel: '#201437', soft: '#312151', rgb: '32, 20, 55' },
         copper: { bg: '#160c07', panel: '#2b1a10', soft: '#412815', rgb: '43, 26, 16' },
-        charcoal: { bg: '#0b0c10', panel: '#191b21', soft: '#292c34', rgb: '25, 27, 33' }
+        charcoal: { bg: '#0b0c10', panel: '#191b21', soft: '#292c34', rgb: '25, 27, 33' },
+        rainbow: { bg: '#090b12', panel: '#111522', soft: '#182332', rgb: '15, 24, 39' }
     };
     var sizes = {
         normal: '16px',
@@ -143,21 +145,28 @@
     function colorOptions() {
         var options = {};
         for (var name in palettes) {
-            if (Object.prototype.hasOwnProperty.call(palettes, name)) {
+            if (Object.prototype.hasOwnProperty.call(palettes, name) && name !== 'rainbow') {
                 options[name] = Lampa.Lang.translate('lcu_' + name);
             }
         }
+        return appendRainbowOption(options);
+    }
+
+    function appendRainbowOption(options) {
+        delete options.rainbow;
+        options.rainbow = Lampa.Lang.translate('lcu_rainbow');
         return options;
     }
 
     function colorOptionsWith(key, labelKey) {
         var options = {};
         options[key] = Lampa.Lang.translate(labelKey);
-        var colors = colorOptions();
-        for (var name in colors) {
-            if (Object.prototype.hasOwnProperty.call(colors, name)) options[name] = colors[name];
+        for (var name in palettes) {
+            if (Object.prototype.hasOwnProperty.call(palettes, name) && name !== 'rainbow') {
+                options[name] = Lampa.Lang.translate('lcu_' + name);
+            }
         }
-        return options;
+        return appendRainbowOption(options);
     }
 
     function textColorOptions() {
@@ -165,10 +174,11 @@
         options.light = Lampa.Lang.translate('lcu_white');
         options.dark = Lampa.Lang.translate('lcu_dark');
         options.accent = Lampa.Lang.translate('lcu_selected_color');
-        return options;
+        return appendRainbowOption(options);
     }
 
     function optionPreviewColor(name, value) {
+        if (value === 'rainbow') return rainbowGradient;
         if (palettes[value]) return palettes[value].accent;
         if (backgrounds[value]) return backgrounds[value].panel;
         if (name === 'menu_text_color') {
@@ -253,7 +263,7 @@
                     if (!title || !title.length) return;
                     var swatch = document.createElement('span');
                     swatch.className = 'lcu-color-option-preview';
-                    swatch.style.backgroundColor = color;
+                    swatch.style.background = color;
                     title.prepend(swatch);
                     item.html = html;
                 });
@@ -538,9 +548,7 @@
             if (!preview) continue;
             var selector = 'body.settings--open .settings__content .settings-param[data-name="lcu_' +
                 colorSetting + '"] .settings-param__value::before';
-            settingsPreviewSwatches.push(
-                selector + ' { background: ' + rainbowGradient + '; }'
-            );
+            settingsPreviewSwatches.push(selector + ' { background: ' + preview + '; }');
             settingsPreviewSelectors.push(selector);
         }
         var settingsPreviewStyles = `
@@ -560,7 +568,6 @@
 
             .lcu-color-option-preview {
                 display: inline-block;
-                background-image: ${rainbowGradient};
                 width: 0.9em;
                 height: 0.9em;
                 margin-right: 0.55em;
@@ -1003,6 +1010,7 @@
             lcu_amethyst: { en: 'Amethyst', ru: 'Аметист' },
             lcu_copper: { en: 'Copper', ru: 'Медный' },
             lcu_charcoal: { en: 'Charcoal', ru: 'Угольный' },
+            lcu_rainbow: { en: 'Rainbow', ru: 'Радужный' },
             lcu_white: { en: 'White', ru: 'Белый' },
             lcu_dark: { en: 'Dark', ru: 'Темный' },
             lcu_selected_color: { en: 'Selected color', ru: 'Выбранный цвет' },
@@ -1092,7 +1100,8 @@
             blue: Lampa.Lang.translate('lcu_blue'),
             sky: Lampa.Lang.translate('lcu_sky'),
             cyan: Lampa.Lang.translate('lcu_cyan'),
-            teal: Lampa.Lang.translate('lcu_teal')
+            teal: Lampa.Lang.translate('lcu_teal'),
+            rainbow: Lampa.Lang.translate('lcu_rainbow')
         });
         addParam('background', 'select', 'midnight', 'background', {
             midnight: Lampa.Lang.translate('lcu_midnight'),
@@ -1124,7 +1133,8 @@
             burgundy: Lampa.Lang.translate('lcu_burgundy'),
             amethyst: Lampa.Lang.translate('lcu_amethyst'),
             copper: Lampa.Lang.translate('lcu_copper'),
-            charcoal: Lampa.Lang.translate('lcu_charcoal')
+            charcoal: Lampa.Lang.translate('lcu_charcoal'),
+            rainbow: Lampa.Lang.translate('lcu_rainbow')
         });
         addParam('menu_background', 'select', 'surface', 'menu_background', {
             surface: Lampa.Lang.translate('lcu_menu_background_surface'),
