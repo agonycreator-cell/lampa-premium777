@@ -196,6 +196,18 @@
         updateShopDisplay();
     }
 
+    function grantAdminCandies() {
+        var amount = Number(Lampa.Storage.field('lcu_shop_admin_amount'));
+        if (!isFinite(amount) || Math.floor(amount) !== amount ||
+            amount < 1 || amount > 2147483647) {
+            showShopMessage(Lampa.Lang.translate('lcu_shop_admin_invalid'));
+            return;
+        }
+        setCandyBalance(candyBalance() + amount);
+        showShopMessage(Lampa.Lang.translate('lcu_shop_admin_granted')
+            .replace('{count}', amount));
+    }
+
     function configuredGradient() {
         if (!shopValue('gradient_owned', false)) return rainbowGradient;
         var count = setting('gradient_count', '2') === '3' ? 3 : 2;
@@ -1479,6 +1491,11 @@
             lcu_shop_gradient_owned: { en: 'Gradient tools unlocked', ru: 'Настройки градиента открыты' },
             lcu_shop_already_owned: { en: 'Already unlocked.', ru: 'Уже открыто.' },
             lcu_shop_need_candies: { en: 'You need {count} more candies.', ru: 'Не хватает конфет: {count}.' },
+            lcu_shop_admin_title: { en: 'Admin panel', ru: 'Панель администратора' },
+            lcu_shop_admin_amount: { en: 'Candy amount to add', ru: 'Сколько добавить конфет' },
+            lcu_shop_admin_grant: { en: 'Add candies to my balance', ru: 'Добавить конфеты на мой баланс' },
+            lcu_shop_admin_invalid: { en: 'Enter a whole number from 1 to 2147483647.', ru: 'Введите целое число от 1 до 2147483647.' },
+            lcu_shop_admin_granted: { en: 'Added {count} candies to your balance.', ru: 'Добавлено конфет: {count}.' },
             lcu_gradient_animated: { en: 'Animate custom gradient', ru: 'Анимировать градиент' },
             lcu_gradient_animated_hint: { en: 'Turn the moving shimmer on or off for your custom gradient.', ru: 'Включить или выключить движение градиента.' },
             lcu_gradient_count: { en: 'Gradient colors', ru: 'Количество цветов градиента' },
@@ -1730,6 +1747,11 @@
                 lcu_shop_gradient_owned: 'Налаштування градієнта відкриті',
                 lcu_shop_already_owned: 'Вже відкрито.',
                 lcu_shop_need_candies: 'Не вистачає цукерок: {count}.',
+                lcu_shop_admin_title: 'Панель адміністратора',
+                lcu_shop_admin_amount: 'Скільки додати цукерок',
+                lcu_shop_admin_grant: 'Додати цукерки на мій баланс',
+                lcu_shop_admin_invalid: 'Введіть ціле число від 1 до 2147483647.',
+                lcu_shop_admin_granted: 'Додано цукерок: {count}.',
                 lcu_gradient_animated: 'Анімувати власний градієнт',
                 lcu_gradient_animated_hint: 'Увімкнути або вимкнути рух градієнта.',
                 lcu_gradient_count: 'Кількість кольорів градієнта',
@@ -2013,6 +2035,27 @@
             item.find('.settings-param__name').text(Lampa.Lang.translate(
                 shopValue('gradient_owned', false) ? 'lcu_shop_gradient_owned' : 'lcu_shop_buy_gradient'
             ));
+        });
+        Lampa.SettingsApi.addParam({
+            component: shopComponent,
+            param: { name: 'lcu_shop_admin_title', type: 'title', default: false },
+            field: { name: Lampa.Lang.translate('lcu_shop_admin_title') }
+        });
+        Lampa.SettingsApi.addParam({
+            component: shopComponent,
+            param: {
+                name: 'lcu_shop_admin_amount',
+                type: 'input',
+                default: '100',
+                placeholder: '100'
+            },
+            field: { name: Lampa.Lang.translate('lcu_shop_admin_amount') }
+        });
+        Lampa.SettingsApi.addParam({
+            component: shopComponent,
+            param: { name: 'lcu_shop_admin_grant', type: 'button', default: false },
+            field: { name: Lampa.Lang.translate('lcu_shop_admin_grant') },
+            onChange: grantAdminCandies
         });
 
         Lampa.SettingsApi.addComponent({
